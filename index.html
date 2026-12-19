@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pīwakawaka's Advanced Construction Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Advanced Architectural Typography: Space Grotesk for bold structural headings, Plus Jakarta Sans for ultra-legible body text -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #fefce8; /* Warm blueprint parchment / timber tint */
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            overflow: hidden; 
+            touch-action: none; 
+            user-select: none; 
+            -webkit-user-select: none; 
+            /* QA Fix: Prevent mobile pull-to-refresh which disrupts the app state */
+            overscroll-behavior-y: none;
+        }
+        
+        h1, h2, h3, .serif-heading {
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: -0.02em;
+        }
+        
+        /* Architectural Blueprint Grid Background */
+        .blueprint-grid {
+            background-image: 
+                linear-gradient(to right, rgba(217, 119, 6, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(217, 119, 6, 0.12) 1px, transparent 1px),
+                linear-gradient(to right, rgba(30, 64, 175, 0.06) 2px, transparent 2px),
+                linear-gradient(to bottom, rgba(30, 64, 175, 0.06) 2px, transparent 2px);
+            background-size: 25px 25px, 25px 25px, 125px 125px, 125px 125px;
+            z-index: 0;
+        }
+
+        .animate-float { animation: float 4s ease-in-out infinite; transform-origin: bottom center; }
+        @keyframes float { 0% { transform: translateY(0px) scale(1) rotate(-1deg); } 50% { transform: translateY(-12px) scale(1.02) rotate(1deg); } 100% { transform: translateY(0px) scale(1) rotate(-1deg); } }
+        
+        .animate-bounce-fast { animation: bounce-fast 0.6s infinite; }
+        @keyframes bounce-fast { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        
+        .animate-pulse-glow { animation: pulse-glow 2.5s infinite alternate; }
+        @keyframes pulse-glow { 0% { box-shadow: 0 0 15px rgba(245, 158, 11, 0.4); } 100% { box-shadow: 0 0 35px rgba(234, 88, 12, 0.75); } }
+        
+        .game-btn { box-shadow: 0 6px 0px rgba(0,0,0,0.18); transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1); }
+        .game-btn:active:not(:disabled) { transform: translateY(6px) !important; box-shadow: 0 0px 0px rgba(0,0,0,0.18) !important; }
+        .level-locked { filter: grayscale(100%) opacity(0.6); pointer-events: none; }
+        
+        .error-shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-8px, 0, 0); } 40%, 60% { transform: translate3d(8px, 0, 0); } }
+        
+        .screen-container { transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease-in-out; }
+        .slide-in-right { transform: translateX(0%); opacity: 1; pointer-events: auto; }
+        .slide-out-left { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+        .slide-out-right { transform: translateX(100%); opacity: 0; pointer-events: none; }
+        
+        .particle { position: absolute; pointer-events: none; animation: pop 0.9s cubic-bezier(0.25, 1, 0.5, 1) forwards; z-index: 100; font-size: 2rem; }
+        @keyframes pop { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(1.5) rotate(var(--rot)); opacity: 0; } }
+        
+        .star-filled { filter: grayscale(0%) opacity(1) drop-shadow(0 0 6px #f59e0b); transform: scale(1.15); transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .star-empty { filter: grayscale(100%) opacity(0.4); transform: scale(0.9); transition: all 0.3s; }
+        
+        /* Mobile Scroll System - Ensuring content and all child buttons allow smooth vertical touch panning on smartphones */
+        .scroll-area { 
+            -webkit-overflow-scrolling: touch; 
+            overscroll-behavior-y: contain; 
+            touch-action: pan-y !important; 
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: 100%;
+        }
+        .scroll-area, .scroll-area * {
+            touch-action: pan-y !important;
+        }
+
+        .scroll-area::-webkit-scrollbar { width: 10px; }
+        .scroll-area::-webkit-scrollbar-track { background: rgba(217, 119, 6, 0.1); border-radius: 10px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: rgba(217, 119, 6, 0.5); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+        
+        .tts-active { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.6); border-color: #d97706 !important; transform: scale(1.02); transition: all 0.3s ease-in-out; }
+        
+        .speech-bubble { position: relative; }
+        .speech-bubble::after { content: ''; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); border-width: 20px 20px 0; border-style: solid; border-color: white transparent transparent transparent; display: block; width: 0; z-index: 1; }
+        .speech-bubble::before { content: ''; position: absolute; bottom: -28px; left: 50%; transform: translateX(-50%); border-width: 26px 26px 0; border-style: solid; border-color: #f59e0b transparent transparent transparent; display: block; width: 0; z-index: 0; }
+        
+        .nature-element { position: absolute; opacity: 0.45; animation: drift linear infinite; pointer-events: none; z-index: 0; font-size: 3rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+        @keyframes drift { from { transform: translateX(-20vw) rotate(0deg); } to { transform: translateX(120vw) rotate(360deg); } }
+        
+        .natural-sun { position: absolute; top: -10%; left: -10%; width: 320px; height: 320px; background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(255,255,255,0) 70%); border-radius: 50%; animation: pulse-sun 5s infinite alternate; pointer-events: none; z-index: 0; }
+        @keyframes pulse-sun { 0% { transform: scale(1); } 100% { transform: scale(1.2); } }
+        
+        /* Safety Hazard Stripe Accent Bar */
+        .hazard-stripe {
+            background: repeating-linear-gradient(
+                45deg,
+                #f59e0b,
+                #f59e0b 14px,
+                #1e293b 14px,
+                #1e293b 28px
+            );
+        }
+
+        #level-visual div { font-size: 4.5rem !important; line-height: 1 !important; }
+        @media (min-width: 640px) { #level-visual div { font-size: 7rem !important; } }
+    </style>
+</head>
+<body>
+
+    <!-- Blueprint Background with Construction Elements -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden blueprint-grid">
+        <div class="natural-sun"></div>
+        <div class="nature-element" style="top: 15%; animation-duration: 45s; font-size: 4rem;">🏗️</div>
+        <div class="nature-element" style="top: 35%; animation-duration: 60s; animation-delay: -20s; font-size: 3rem;">🧱</div>
+        <div class="nature-element" style="top: 55%; animation-duration: 50s; animation-delay: -10s; font-size: 5rem;">🚜</div>
+        <div class="nature-element" style="top: 75%; animation-duration: 70s; animation-delay: -30s; font-size: 3.5rem;">🛠️</div>
+        <div class="absolute bottom-0 w-full h-1/2 bg-gradient-to-t from-amber-100/80 to-transparent opacity-70"></div>
+    </div>
+
+    <!-- Animal SVGs -->
+    <template id="svg-piwakawaka"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><path d="M40,55 C40,40 50,30 65,30 C75,30 80,40 75,55 C70,70 50,75 40,55 Z" fill="#8B5A2B"/><path d="M60,35 C70,35 75,45 70,55 Z" fill="#4A3020"/><ellipse cx="55" cy="50" rx="15" ry="10" fill="#E6DCC8"/><path d="M75,45 L85,42 L78,50 Z" fill="#333"/><circle cx="65" cy="40" r="3" fill="#000"/><circle cx="66" cy="39" r="1" fill="#fff"/><path d="M45,55 C20,40 10,60 15,80 C30,70 45,75 55,65 Z" fill="#A08060"/><path d="M15,80 C25,85 45,85 55,75" fill="none" stroke="#fff" stroke-width="2"/><path d="M50,70 L45,85 M55,70 L55,85" stroke="#333" stroke-width="2"/></svg></template>
+    <template id="svg-kekeno"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><path d="M10,85 C30,95 70,95 80,70 C90,40 75,20 60,25 C50,28 45,45 35,55 C20,70 10,70 10,85 Z" fill="#4a4441"/><path d="M40,70 C50,85 70,80 60,65 Z" fill="#302c2a"/><circle cx="65" cy="35" r="3" fill="#000"/><circle cx="80" cy="32" r="4" fill="#1a1a1a"/><path d="M82,35 L95,40 M82,38 L93,45" stroke="#000" stroke-width="1.5" stroke-linecap="round"/></svg></template>
+    <template id="svg-kiwi"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><path d="M40,75 L40,90 M35,90 L45,90 M60,75 L60,90 M55,90 L65,90" stroke="#d97736" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="55" rx="35" ry="25" fill="#5c4033"/><circle cx="25" cy="45" r="15" fill="#5c4033"/><path d="M12,50 Q5,65 2,80" stroke="#e8c39e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="20" cy="42" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-huntaway"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><path d="M30,90 L30,50 C30,30 50,30 60,35 C75,40 85,50 85,70 L85,90 Z" fill="#111111"/><path d="M60,65 C75,65 85,75 85,90 L60,90 Z" fill="#c47029"/><circle cx="55" cy="40" r="4" fill="#c47029"/><path d="M75,55 C85,55 85,65 85,70 C75,70 70,65 75,55 Z" fill="#c47029"/><path d="M35,35 C25,45 25,60 35,55 Z" fill="#111111"/><circle cx="85" cy="55" r="3" fill="#000"/><circle cx="65" cy="45" r="2.5" fill="#fff"/><circle cx="66" cy="45" r="1.5" fill="#000"/></svg></template>
+    <template id="svg-kea"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><path d="M40,80 L40,90 M55,80 L55,90" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M20,60 L5,85 L25,75 Z" fill="#4d5e3c"/><ellipse cx="45" cy="55" rx="25" ry="30" fill="#5e6b45"/><path d="M35,45 C50,45 65,70 45,80 Z" fill="#5e6b45"/><path d="M40,55 C55,55 60,70 45,75 Z" fill="#d95e16"/><circle cx="60" cy="35" r="18" fill="#5e6b45"/><path d="M75,30 C90,30 90,50 80,55 C85,45 80,40 75,40 Z" fill="#4a4a4a"/><circle cx="65" cy="32" r="2.5" fill="#000"/><circle cx="55" cy="40" r="4" fill="#d95e16" opacity="0.6"/></svg></template>
+    <template id="svg-whio"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><ellipse cx="50" cy="60" rx="35" ry="25" fill="#5A6B7C"/><circle cx="75" cy="40" r="15" fill="#5A6B7C"/><path d="M70,55 Q80,80 40,85 Z" fill="#8B4513"/><path d="M85,35 Q98,40 88,45 Z" fill="#E6DCC8"/><circle cx="78" cy="35" r="2.5" fill="#000"/></svg></template>
+    <template id="svg-tui"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><path d="M30,80 Q50,90 65,70 Q75,40 60,30 Q40,30 30,50 Z" fill="#1A2B3C"/><circle cx="55" cy="60" r="6" fill="#FFF" filter="drop-shadow(0 2px 2px rgba(0,0,0,0.3))"/><circle cx="65" cy="35" r="2" fill="#000"/><path d="M68,32 Q85,35 68,40 Z" fill="#111"/></svg></template>
+    <template id="svg-ruru"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><ellipse cx="50" cy="65" rx="30" ry="25" fill="#5C4033"/><circle cx="50" cy="35" r="22" fill="#4A3020"/><circle cx="40" cy="35" r="8" fill="#F4C430"/><circle cx="60" cy="35" r="8" fill="#F4C430"/><circle cx="40" cy="35" r="3" fill="#000"/><circle cx="60" cy="35" r="3" fill="#000"/><path d="M45,45 L55,45 L50,55 Z" fill="#111"/></svg></template>
+    <template id="svg-takahe"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><ellipse cx="45" cy="60" rx="35" ry="30" fill="#204070"/><ellipse cx="70" cy="40" rx="15" ry="18" fill="#204070"/><path d="M80,30 Q95,45 80,55 Z" fill="#C03030"/><circle cx="75" cy="35" r="2.5" fill="#000"/><path d="M35,80 L35,95 M55,80 L55,95" stroke="#C03030" stroke-width="4"/></svg></template>
+    <template id="svg-kakapo"><svg viewBox="0 0 100 100" class="w-32 h-32 sm:w-48 sm:h-48 drop-shadow-2xl"><ellipse cx="50" cy="55" rx="35" ry="40" fill="#557B3E"/><circle cx="50" cy="35" r="20" fill="#759A4E"/><path d="M45,40 L55,40 L50,50 Z" fill="#B0A080"/><circle cx="42" cy="32" r="2" fill="#000"/><circle cx="58" cy="32" r="2" fill="#000"/><path d="M15,55 Q5,70 15,85" stroke="#446130" stroke-width="3" fill="none"/></svg></template>
+
+    <!-- Mobile-Optimized Top Controls -->
+    <div class="absolute top-2 sm:top-4 right-2 sm:right-4 z-[60] flex gap-1.5 sm:gap-3 pointer-events-auto items-center">
+        <button id="btn-educator" class="game-btn bg-amber-500 hover:bg-amber-400 text-white rounded-full w-11 h-11 sm:w-16 sm:h-16 flex items-center justify-center text-xl sm:text-3xl border-2 sm:border-4 border-white shadow-lg" title="Educator Notes">🎓</button>
+        <button id="btn-music" class="game-btn bg-orange-600 hover:bg-orange-500 text-white rounded-full w-11 h-11 sm:w-16 sm:h-16 flex items-center justify-center text-xl sm:text-3xl border-2 sm:border-4 border-white shadow-lg" title="Toggle Music">🎵</button>
+        <button id="btn-speed" class="game-btn bg-emerald-500 hover:bg-emerald-400 text-white rounded-full px-3 sm:px-5 h-11 sm:h-16 flex items-center justify-center gap-1 sm:gap-1.5 text-lg sm:text-2xl font-black border-2 sm:border-4 border-white shadow-lg" title="Voice Speed: Storytime Slow (Tap to change)">
+            <span id="speed-icon">🐢</span>
+            <span id="speed-label" class="text-xs sm:text-base tracking-tight">Slow</span>
+        </button>
+        <button id="btn-speech" class="game-btn bg-sky-500 hover:bg-sky-400 text-white rounded-full w-11 h-11 sm:w-16 sm:h-16 flex items-center justify-center text-xl sm:text-3xl border-2 sm:border-4 border-white shadow-lg" title="Read Aloud">🔊</button>
+    </div>
+
+    <!-- MAIN HUB SCREEN -->
+    <div id="screen-hub" class="screen-container slide-in-right absolute inset-0 flex flex-col items-center pt-20 pb-4 z-20 pointer-events-none">
+        <div class="bg-white/95 p-6 sm:p-8 rounded-3xl shadow-2xl border-4 border-amber-400 mb-6 text-center max-w-3xl mx-4 z-10 shrink-0 mt-4 sm:mt-0 relative overflow-hidden pointer-events-auto">
+            <div class="absolute top-0 left-0 w-full h-3 hazard-stripe"></div>
+            <h1 class="text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-700 via-orange-600 to-slate-800 mb-3 mt-1 drop-shadow-sm serif-heading">Pīwakawaka's Advanced Construction Journey</h1>
+            <p class="text-slate-800 text-lg sm:text-2xl font-bold" id="hub-instruction">Kia ora! Put on your yellow hard hat, it's time to become a Master Builder!</p>
+        </div>
+        <div id="map-nodes" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 relative z-10 w-full max-w-5xl px-4 overflow-y-auto scroll-area flex-1 min-h-0 pb-32 sm:pb-12 pointer-events-auto"></div>
+    </div>
+
+    <!-- LEVEL PLAY SCREEN -->
+    <div id="screen-level" class="screen-container slide-out-right absolute inset-0 flex flex-col z-10 pt-20 sm:pt-24 pointer-events-none">
+        
+        <div class="absolute top-2 sm:top-4 left-2 sm:left-4 z-50 flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 pointer-events-auto max-w-[46%] sm:max-w-[50%]">
+            <button id="btn-back" class="game-btn bg-rose-500 hover:bg-rose-400 text-white rounded-full px-4 py-2 sm:px-8 sm:py-3 font-black text-sm sm:text-2xl border-2 sm:border-4 border-white whitespace-nowrap shadow-lg font-bold">⬅️ Map</button>
+            <div id="level-progress" class="bg-white/95 rounded-full px-3 sm:px-5 py-2 sm:py-3 flex items-center gap-1 sm:gap-2 shadow-lg border-2 border-amber-400 min-h-[36px] sm:min-h-[52px] flex-wrap"></div>
+        </div>
+
+        <div class="relative flex-1 min-h-0 flex flex-col items-center justify-start p-4 sm:p-8 overflow-y-auto scroll-area z-10 w-full pointer-events-auto" id="level-playarea">
+            <div class="flex flex-col items-center justify-center w-full relative shrink-0 max-w-4xl mx-auto">
+                <div id="instruction-box" class="speech-bubble bg-white p-6 sm:p-10 rounded-3xl shadow-xl border-8 border-amber-400 text-center w-full mb-8 sm:mb-12 transition-all duration-300 z-20 cursor-pointer" title="Tap to hear question">
+                    <p id="level-instruction" class="text-2xl sm:text-4xl font-black text-slate-800 leading-snug serif-heading"></p>
+                </div>
+                <div id="level-character" class="mb-4 z-10 transform scale-90 sm:scale-125 origin-bottom filter drop-shadow-2xl"></div>
+                <div id="level-visual" class="bg-white/95 p-6 sm:p-8 rounded-full shadow-lg border-4 border-amber-300 font-black text-gray-800 text-center flex items-center justify-center min-w-[120px] min-h-[120px] mb-8 sm:mb-10 transition-transform duration-200 animate-pulse-glow"></div>
+            </div>
+            
+            <div id="level-options" class="flex flex-col w-full max-w-3xl gap-4 sm:gap-6 shrink-0 mt-auto px-2"></div>
+            
+            <!-- Explicit 45svh bottom spacer so the lowest option button can always be scrolled well above mobile browser bars -->
+            <div class="w-full h-[45svh] shrink-0 pointer-events-none"></div>
+        </div>
+        
+        <div id="loading-overlay" class="absolute inset-0 bg-slate-900/80 backdrop-blur-md z-[55] hidden flex-col items-center justify-center transition-opacity duration-300 opacity-0 pointer-events-auto">
+            <div class="text-7xl animate-spin mb-6">⚙️</div>
+            <h3 class="text-4xl font-black text-amber-100 bg-amber-700/90 px-10 py-4 rounded-full shadow-2xl border-4 border-amber-400 serif-heading">Building...</h3>
+        </div>
+    </div>
+
+    <!-- SUCCESS MODAL -->
+    <div id="modal-success" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-8 sm:p-12 rounded-3xl shadow-2xl border-8 border-amber-400 text-center max-w-md mx-4 transform transition-transform scale-90" id="success-box">
+            <div class="text-8xl mb-6 animate-bounce">🏗️</div>
+            <h2 class="text-4xl font-black text-amber-600 mb-4 serif-heading" id="success-title">Ka pai! Strong Building!</h2>
+            <p class="text-2xl font-bold text-slate-700 mb-8" id="success-msg">Blueprint Mastered! Level Complete!</p>
+            <button id="btn-next" class="game-btn bg-amber-600 hover:bg-amber-500 text-white font-black text-3xl py-5 px-10 rounded-full border-4 border-white w-full shadow-lg">Next Build!</button>
+        </div>
+    </div>
+
+    <!-- FINALE MODAL -->
+    <div id="modal-finale" class="absolute inset-0 bg-slate-900/80 flex items-center justify-center z-[70] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-8 sm:p-12 rounded-3xl shadow-2xl border-8 border-amber-500 text-center max-w-lg mx-4 transform transition-transform scale-90 relative overflow-hidden" id="finale-box">
+            <div class="absolute inset-0 blueprint-grid opacity-30 pointer-events-none"></div>
+            <div class="text-9xl mb-6 animate-bounce relative z-10">👷‍♂️🏗️🏆</div>
+            <h2 class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600 mb-4 relative z-10 serif-heading">Tino Pai Rawa Atu!</h2>
+            <p class="text-2xl font-bold text-slate-700 mb-8 relative z-10">You completed the Advanced Construction Journey! You are a brilliant Master Builder!</p>
+            <button id="btn-restart" class="game-btn bg-orange-600 hover:bg-orange-500 text-white font-black text-3xl py-5 px-10 rounded-full border-4 border-white w-full shadow-xl relative z-10">Start New Build</button>
+        </div>
+    </div>
+
+    <!-- EDUCATOR MODAL -->
+    <div id="modal-educator" class="absolute inset-0 bg-slate-900/60 flex items-center justify-center z-[80] hidden backdrop-blur-md pointer-events-auto">
+        <div class="bg-white p-6 sm:p-10 rounded-3xl shadow-2xl border-8 border-amber-500 max-w-3xl mx-4 transform transition-transform scale-90 max-h-[90vh] overflow-y-auto scroll-area" id="educator-box">
+            <h2 class="text-4xl font-black text-amber-700 mb-6 text-center serif-heading">Educator Notes: Construction & Structural Thinking</h2>
+            <div class="text-slate-800 space-y-5 mb-8 text-base sm:text-xl font-medium">
+                <p>This application integrates <strong>50 Advanced Construction & Engineering Concepts</strong> designed to gently introduce architecture, tools, materials, structural physics, and teamwork to 4-to-6-year-olds.</p>
+                <p>It utilizes <strong>Cognitive Load Theory (CLT)</strong> to make real-world engineering principles highly accessible:</p>
+                <ul class="list-disc pl-8 space-y-3 font-bold">
+                    <li><strong>Minimizing Extraneous Load:</strong> The interface uses an architectural "blueprint and timber" palette with bold, geometric <em>Space Grotesk</em> headings and ultra-legible <em>Plus Jakarta Sans</em> body copy. Deep vertical scrolling (`45svh` spacer) guarantees every multi-line answer is accessible on smartphones.</li>
+                    <li><strong>Managing Intrinsic Load:</strong> Complex construction concepts (e.g., foundations, load-bearing triangles, scaffolding, ventilation, and keystones) are translated into tangible physical metaphors (tree roots, winter jackets, skeleton bones, and puzzle pieces).</li>
+                    <li><strong>Modality Effect & Storytime Pacing:</strong> The Text-to-Speech (TTS) auditory channel speaks at a gentle, child-friendly pace with natural breathing pauses between sentences, and includes a top-bar speed toggle (<strong>🐢 Slow</strong>, <strong>🐌 Extra Slow</strong>, <strong>🐇 Normal</strong>) plus per-option speaker buttons to empower pre-readers.</li>
+                </ul>
+            </div>
+            <button id="btn-close-educator" class="game-btn bg-amber-600 hover:bg-amber-500 text-white font-black text-2xl py-4 px-8 rounded-full border-4 border-white w-full text-center shadow-lg">Knowledge Absorbed!</button>
+        </div>
+    </div>
+
+    <script>
+        const GameState = {
+            unlockedLevel: 1,
+            currentLevelObj: null,
+            currentScreen: 'hub',
+            currentQuestionIndex: 0,
+            isTransitioning: false
+        };
+
+        // Child-centric Speech Pacing controller (defaults to Storytime Slow for 4-to-6-year-olds)
+        const SpeechPacing = {
+            modes: [
+                { rate: 0.76, pauseMs: 420, label: 'Slow', icon: '🐢', title: 'Voice Speed: Storytime Slow (Best for 4-6 yrs)' },
+                { rate: 0.68, pauseMs: 520, label: 'Extra Slow', icon: '🐌', title: 'Voice Speed: Extra Gentle' },
+                { rate: 0.86, pauseMs: 300, label: 'Normal', icon: '🐇', title: 'Voice Speed: Relaxed Normal' }
+            ],
+            currentIndex: 0,
+            get current() { return this.modes[this.currentIndex]; },
+            cycle() {
+                this.currentIndex = (this.currentIndex + 1) % this.modes.length;
+                return this.current;
+            }
+        };
+
+        const SoundManager = {
+            isMusicPlaying: false, initialized: false, bgMusic: null, bgParts: [], uiSynth: null, fxSynth: null, errorSynth: null,
+            init() {
+                if(this.initialized) return;
+                
+                this.uiSynth = new Tone.Synth({ oscillator: { type: "sine" }, envelope: { attack: 0.01, decay: 0.1, sustain: 0, release: 0.1 }}).toDestination();
+                this.uiSynth.volume.value = -12;
+                
+                this.fxSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "triangle" }, envelope: { attack: 0.05, decay: 0.3, sustain: 0.2, release: 1 }}).toDestination();
+                this.fxSynth.volume.value = -10;
+                
+                this.errorSynth = new Tone.MembraneSynth({ pitchDecay: 0.05, octaves: 2, oscillator: { type: "sine" }, envelope: { attack: 0.01, decay: 0.3, sustain: 0, release: 0.2 }}).toDestination();
+                this.errorSynth.volume.value = -8;
+                
+                this.bgMusic = new Tone.Synth({ oscillator: { type: "triangle" }, envelope: { attack: 0.2, decay: 0.3, sustain: 0.2, release: 1 }}).toDestination();
+                this.bgMusic.volume.value = -25;
+                
+                const melodies = [
+                    [{"time": "0:0:0", "note": "C4", "dur": "4n"}, {"time": "0:1:0", "note": "G4", "dur": "4n"}, {"time": "0:2:0", "note": "E4", "dur": "2n"}],
+                    [{"time": "0:0:0", "note": "D4", "dur": "4n"}, {"time": "0:1:0", "note": "A4", "dur": "4n"}, {"time": "0:2:0", "note": "F4", "dur": "2n"}],
+                ];
+
+                this.bgParts = melodies.map(mel => {
+                    const part = new Tone.Part((time, value) => {
+                        this.bgMusic.triggerAttackRelease(value.note, value.dur, time);
+                    }, mel);
+                    part.loop = true; part.loopEnd = "1m"; return part;
+                });
+
+                Tone.Transport.loop = true; Tone.Transport.loopEnd = "8m";
+                this.bgParts[0].start("0m").stop("4m");
+                this.bgParts[1].start("4m").stop("8m");
+                Tone.Transport.bpm.value = 95; 
+                this.initialized = true;
+            },
+            playClick() { if(this.isMusicPlaying && Tone.context && Tone.context.state === 'running') this.uiSynth.triggerAttackRelease("A5", "32n"); },
+            playSuccess() { 
+                if(this.isMusicPlaying && Tone.context && Tone.context.state === 'running') {
+                    const now = Tone.now();
+                    this.fxSynth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "8n", now);
+                } 
+            },
+            playError() { if(this.isMusicPlaying && Tone.context && Tone.context.state === 'running') this.errorSynth.triggerAttackRelease("C2", "8n"); },
+            async toggleMusic() {
+                if(!this.initialized) { await Tone.start(); this.init(); }
+                const btn = document.getElementById('btn-music');
+                if (this.isMusicPlaying) { Tone.Transport.pause(); btn.classList.replace('bg-orange-700', 'bg-orange-600'); this.isMusicPlaying = false; } 
+                else { Tone.Transport.start(); btn.classList.replace('bg-orange-600', 'bg-orange-700'); this.isMusicPlaying = true; }
+            }
+        };
+
+        let currentVoice = null;
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices.length) return;
+            
+            const preferredNames = ['Google UK', 'Google US', 'Samantha', 'Hazel', 'Catherine', 'Gordon', 'Daniel', 'Karen', 'Moira'];
+            currentVoice = voices.find(v => v.lang.toLowerCase().startsWith('en') && preferredNames.some(name => v.name.includes(name)));
+            
+            if (!currentVoice) {
+                currentVoice = voices.find(v => {
+                    const normalizedLang = v.lang.replace('_', '-').toLowerCase();
+                    return ['en-gb', 'en-us', 'en-nz', 'en-au'].includes(normalizedLang);
+                });
+            }
+            if (!currentVoice) currentVoice = voices.find(v => v.lang.toLowerCase().startsWith('en'));
+        }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        const levelsData = [
+            { id: 1, title: "1. The Seed: Basics 1", icon: "👷", subject: "What is Construction?", characterId: "svg-piwakawaka", questions: [
+                { instruction: "What is Construction?", visualHTML: `<div class="text-8xl">🏗️</div>`, options: ["Building strong houses, bridges, and roads so people have safe places to live and play!", "Baking a chocolate cake in the oven", "Taking a long nap under a tree"], correctAnswer: "Building strong houses, bridges, and roads so people have safe places to live and play!", successMsg: "Ka pai! Construction is how we build our world." },
+                { instruction: "Who draws the big picture of a house before we build it?", visualHTML: `<div class="text-8xl">📐</div>`, options: ["An Architect! They are the building artist who draws the special plan", "A hungry puppy", "A deep sea diver"], correctAnswer: "An Architect! They are the building artist who draws the special plan", successMsg: "Yes! The Architect designs the building." },
+                { instruction: "What is a 'Blueprint'?", visualHTML: `<div class="text-8xl">🗺️</div>`, options: ["A treasure map for builders that shows where every wall, door, and window goes!", "A blue footprint in the mud", "A bedtime storybook about frogs"], correctAnswer: "A treasure map for builders that shows where every wall, door, and window goes!", successMsg: "Awesome! Blueprints guide the builders step by step." },
+                { instruction: "Why do builders wear a hard yellow helmet on the work site?", visualHTML: `<div class="text-8xl">⛑️</div>`, options: ["To keep their heads super safe if a block or tool falls down from above!", "To keep their ears warm in the snow", "Because they are going swimming"], correctAnswer: "To keep their heads super safe if a block or tool falls down from above!", successMsg: "Great! Hard hats keep every builder safe." },
+                { instruction: "Why do builders wear bright orange and yellow vests?", visualHTML: `<div class="text-8xl">🦺</div>`, options: ["So big trucks and crane drivers can spot them easily and keep everyone safe", "So they can hide in the dark", "Because it is pajamas time"], correctAnswer: "So big trucks and crane drivers can spot them easily and keep everyone safe", successMsg: "Perfect! High-visibility vests help everyone see each other." }
+            ]},
+            { id: 2, title: "2. The Seed: Basics 2", icon: "🧰", subject: "Hand Tools & Measuring", characterId: "svg-kekeno", questions: [
+                { instruction: "What tool do we use to tap a nail into a piece of wood?", visualHTML: `<div class="text-8xl">🔨</div>`, options: ["A Hammer! We hold it carefully and tap the nail straight in", "A soft feather", "A banana peel"], correctAnswer: "A Hammer! We hold it carefully and tap the nail straight in", successMsg: "Ka pai! A hammer drives nails into wood." },
+                { instruction: "How does a Screw hold two pieces of wood together so tightly?", visualHTML: `<div class="text-8xl">🔩</div>`, options: ["It has curly little teeth called threads that hug the wood when we twist it with a screwdriver!", "It uses sticky chewing gum", "It asks the wood to stay still"], correctAnswer: "It has curly little teeth called threads that hug the wood when we twist it with a screwdriver!", successMsg: "Yes! Screw threads grip the wood super tight." },
+                { instruction: "Why do builders say 'Measure twice, cut once'?", visualHTML: `<div class="text-8xl">📏</div>`, options: ["Because checking with our tape measure twice makes sure the wood fits on the very first cut!", "Because they forgot how to count", "To make the wood grow longer"], correctAnswer: "Because checking with our tape measure twice makes sure the wood fits on the very first cut!", successMsg: "Awesome! Measuring carefully saves wood and time." },
+                { instruction: "How does a Spirit Level tell us if a shelf is perfectly flat?", visualHTML: `<div class="text-8xl">🫧</div>`, options: ["When the little air bubble floats right in the middle of the window, it is flat!", "When it plays a loud song", "When it turns purple"], correctAnswer: "When the little air bubble floats right in the middle of the window, it is flat!", successMsg: "Great! The little bubble shows us when things are level." },
+                { instruction: "What tool helps a carpenter cut a long board into two shorter pieces?", visualHTML: `<div class="text-8xl">🪚</div>`, options: ["A Saw with sharp little teeth that slide back and forth!", "A pair of fuzzy mittens", "A plastic spoon"], correctAnswer: "A Saw with sharp little teeth that slide back and forth!", successMsg: "Perfect! A saw cuts timber cleanly." }
+            ]},
+            { id: 3, title: "3. Sprout: Logic 1", icon: "🧱", subject: "Strong Materials", characterId: "svg-kiwi", questions: [
+                { instruction: "Where do we get strong Timber boards to frame a house?", visualHTML: `<div class="text-8xl">🪵</div>`, options: ["From tall trees that are carefully cut and smoothed into straight wooden planks!", "From clouds in the sky", "From the bottom of the ocean"], correctAnswer: "From tall trees that are carefully cut and smoothed into straight wooden planks!", successMsg: "Ka pai! Timber comes from strong trees." },
+                { instruction: "How do we make hard Bricks for building walls?", visualHTML: `<div class="text-8xl">🧱</div>`, options: ["We shape squishy clay into blocks and bake them in a super hot oven until they are rock-hard!", "We freeze juice in the fridge", "We fold pieces of paper"], correctAnswer: "We shape squishy clay into blocks and bake them in a super hot oven until they are rock-hard!", successMsg: "Yes! Baked clay makes tough, lasting bricks." },
+                { instruction: "What is 'Mortar' when we are stacking bricks?", visualHTML: `<div class="text-8xl">🥄</div>`, options: ["It is the special sandy paste we spread between bricks so they stick together like glue!", "It is delicious strawberry jam", "It is cold snow"], correctAnswer: "It is the special sandy paste we spread between bricks so they stick together like glue!", successMsg: "Awesome! Mortar locks the bricks together." },
+                { instruction: "How does wet, muddy Concrete turn into a hard sidewalk?", visualHTML: `<div class="text-8xl">🪨</div>`, options: ["When water, sand, gravel, and cement mix together, they lock arms and dry into solid stone!", "A wizard waves a magic wand", "The birds stomp on it"], correctAnswer: "When water, sand, gravel, and cement mix together, they lock arms and dry into solid stone!", successMsg: "Great! Concrete cures into super strong artificial stone." },
+                { instruction: "What material do we use when we need to build a giant skyscraper that reaches the clouds?", visualHTML: `<div class="text-8xl">🏙️</div>`, options: ["Strong Steel beams! Metal is super tough and can bend a tiny bit in the wind without breaking", "Cardboard boxes", "Marshmallow sticks"], correctAnswer: "Strong Steel beams! Metal is super tough and can bend a tiny bit in the wind without breaking", successMsg: "Perfect! Steel beams hold up the tallest buildings." }
+            ]},
+            { id: 4, title: "4. Sprout: Logic 2", icon: "🚜", subject: "Heavy Machinery", characterId: "svg-huntaway", questions: [
+                { instruction: "Which big machine has a giant metal claw on a long arm for digging deep holes?", visualHTML: `<div class="text-8xl">🦾</div>`, options: ["An Excavator! It scoops up big buckets of dirt just like a giant mechanical dinosaur", "A tiny bicycle", "A grocery shopping cart"], correctAnswer: "An Excavator! It scoops up big buckets of dirt just like a giant mechanical dinosaur", successMsg: "Ka pai! Excavators dig deep into the earth." },
+                { instruction: "What does a Bulldozer do with the big flat blade on its nose?", visualHTML: `<div class="text-8xl">🚜</div>`, options: ["It pushes heavy piles of dirt and rocks out of the way to make the ground flat!", "It brushes its teeth", "It flies high in the air"], correctAnswer: "It pushes heavy piles of dirt and rocks out of the way to make the ground flat!", successMsg: "Yes! Bulldozers clear and flatten the land." },
+                { instruction: "How does a Tower Crane lift heavy steel beams all the way to the top of a tall building?", visualHTML: `<div class="text-8xl">🏗️</div>`, options: ["It uses a strong steel cable, pulleys, and a hook—plus heavy blocks on the back so it never tips over!", "It throws them like a baseball", "It ties them to balloons"], correctAnswer: "It uses a strong steel cable, pulleys, and a hook—plus heavy blocks on the back so it never tips over!", successMsg: "Awesome! Counterweights and cables help cranes lift huge loads." },
+                { instruction: "Why does the big drum on the back of a Cement Mixer truck keep spinning around and around?", visualHTML: `<div class="text-8xl">🚛</div>`, options: ["To keep the wet concrete stirred up so it doesn't turn into a giant rock inside the truck!", "Because it likes to dance", "To make ice cream"], correctAnswer: "To keep the wet concrete stirred up so it doesn't turn into a giant rock inside the truck!", successMsg: "Great! Spinning keeps the concrete fresh until it is poured." },
+                { instruction: "How does a Dump Truck unload all its heavy rocks at once?", visualHTML: `<div class="text-8xl">🛻</div>`, options: ["It tilts its big back tray up toward the sky so all the rocks slide right out the back!", "The driver takes them out one by one with a spoon", "It jumps upside down"], correctAnswer: "It tilts its big back tray up toward the sky so all the rocks slide right out the back!", successMsg: "Perfect! Hydraulic lifts tilt the dump bed." }
+            ]},
+            { id: 5, title: "5. Sprout: Logic 3", icon: "🏠", subject: "Foundations & Framing", characterId: "svg-kea", questions: [
+                { instruction: "What is the 'Foundation' of a house?", visualHTML: `<div class="text-8xl">⚓</div>`, options: ["The strong concrete feet buried in the ground that hold the whole house steady—just like tree roots!", "The chimney on the very top", "The curtains on the window"], correctAnswer: "The strong concrete feet buried in the ground that hold the whole house steady—just like tree roots!", successMsg: "Ka pai! Every strong building starts with a solid foundation." },
+                { instruction: "What happens if you try to build a heavy castle on soft, squishy mud without a foundation?", visualHTML: `<div class="text-8xl">📉</div>`, options: ["It will sink and tilt sideways! That is why we always dig down to firm ground first", "It will float into space", "It will turn into candy"], correctAnswer: "It will sink and tilt sideways! That is why we always dig down to firm ground first", successMsg: "Yes! Solid ground keeps buildings upright." },
+                { instruction: "What is the wooden 'Frame' inside the walls of a house?", visualHTML: `<div class="text-8xl">🦴</div>`, options: ["It is the strong skeleton of wooden ribs that gives the house its shape and holds up the roof!", "A picture frame for photos", "A cozy blanket"], correctAnswer: "It is the strong skeleton of wooden ribs that gives the house its shape and holds up the roof!", successMsg: "Awesome! The frame is the skeleton of the house." },
+                { instruction: "What is a 'Load-Bearing Wall'?", visualHTML: `<div class="text-8xl">🏋️</div>`, options: ["A super important muscle-wall that holds up the heavy floor or roof above it!", "A wall painted with funny pictures", "A wall made of bubbles"], correctAnswer: "A super important muscle-wall that holds up the heavy floor or roof above it!", successMsg: "Great! Load-bearing walls carry the weight of the building." },
+                { instruction: "Why are so many roofs shaped like a triangle instead of a flat table?", visualHTML: `<div class="text-8xl">⛺</div>`, options: ["So heavy rain and snow slide right off the sides instead of sitting on top!", "So birds have a slide to play on", "Because triangles taste better"], correctAnswer: "So heavy rain and snow slide right off the sides instead of sitting on top!", successMsg: "Perfect! Sloped roofs shed rain and snow safely." }
+            ]},
+            { id: 6, title: "6. Sprout: Logic 4", icon: "💡", subject: "Inside the Walls", characterId: "svg-whio", questions: [
+                { instruction: "What is 'Plumbing' hidden inside our walls?", visualHTML: `<div class="text-8xl">🚰</div>`, options: ["A secret highway of pipes that brings clean water to our taps and takes dirty water away!", "A tunnel for pet hamsters", "A place to hide toys"], correctAnswer: "A secret highway of pipes that brings clean water to our taps and takes dirty water away!", successMsg: "Ka pai! Plumbing brings fresh water right into our homes." },
+                { instruction: "How do the lights turn on when we flip a switch on the wall?", visualHTML: `<div class="text-8xl">⚡</div>`, options: ["Safe Electrical wires hidden inside the wall carry energy to the lightbulb in a flash!", "Tiny fireflies fly into the lamp", "The sun shines through a pipe"], correctAnswer: "Safe Electrical wires hidden inside the wall carry energy to the lightbulb in a flash!", successMsg: "Yes! Electricians wire our homes safely for light and power." },
+                { instruction: "What is that fluffy pink or yellow 'Insulation' tucked inside the walls?", visualHTML: `<div class="text-8xl">🧣</div>`, options: ["A cozy winter jacket for the house! It keeps the warm air inside during winter and cool air inside during summer", "Cotton candy for snacking", "A giant pillow for giants"], correctAnswer: "A cozy winter jacket for the house! It keeps the warm air inside during winter and cool air inside during summer", successMsg: "Awesome! Insulation keeps our homes comfortable and saves energy." },
+                { instruction: "Why do houses need Vents and Fans?", visualHTML: `<div class="text-8xl">🌬️</div>`, options: ["So the house can breathe! They let steamy air out of the bathroom and bring fresh air in", "To blow paper airplanes around", "To make whistling sounds"], correctAnswer: "So the house can breathe! They let steamy air out of the bathroom and bring fresh air in", successMsg: "Great! Good airflow keeps a building dry and healthy." },
+                { instruction: "What is 'Drywall' or Plasterboard?", visualHTML: `<div class="text-8xl">🎨</div>`, options: ["The smooth, flat boards we screw onto the wooden frame so we have neat walls to paint!", "A wall that is very thirsty", "A chalkboard outside"], correctAnswer: "The smooth, flat boards we screw onto the wooden frame so we have neat walls to paint!", successMsg: "Perfect! Drywall covers the frame and makes smooth rooms." }
+            ]},
+            { id: 7, title: "7. Stem: Advanced 1", icon: "🌉", subject: "Shapes & Bridges", characterId: "svg-tui", questions: [
+                { instruction: "Which shape is the strongest in all of construction?", visualHTML: `<div class="text-8xl">📐</div>`, options: ["The Triangle! If you push on the corner of a triangle, its sides hold firm and never wobble", "A wiggly circle made of string", "A tall skinny line"], correctAnswer: "The Triangle! If you push on the corner of a triangle, its sides hold firm and never wobble", successMsg: "Ka pai! Triangles are the strongest shape in engineering." },
+                { instruction: "How does a 'Truss Bridge' cross a wide river without falling in?", visualHTML: `<div class="text-8xl">🌉</div>`, options: ["It connects lots of strong steel triangles together like a giant team holding hands!", "It floats on rubber ducks", "It jumps when cars come"], correctAnswer: "It connects lots of strong steel triangles together like a giant team holding hands!", successMsg: "Yes! Trusses use connected triangles to carry heavy loads." },
+                { instruction: "What is the secret block at the very top middle of a stone Arch called?", visualHTML: `<div class="text-8xl">🏛️</div>`, options: ["The Keystone! It wedges right in the top center and locks all the other stones tightly in place", "The sleepy stone", "The rolling pebble"], correctAnswer: "The Keystone! It wedges right in the top center and locks all the other stones tightly in place", successMsg: "Awesome! The Keystone locks the whole arch together." },
+                { instruction: "How does a 'Suspension Bridge' hold up a long road high over the water?", visualHTML: `<div class="text-8xl">⛓️</div>`, options: ["Giant steel cables hang down from tall towers and hold the road up like a super strong swing!", "Giant octopuses hold it from below", "It is glued to the clouds"], correctAnswer: "Giant steel cables hang down from tall towers and hold the road up like a super strong swing!", successMsg: "Great! Suspension cables carry the weight up to the tall towers." },
+                { instruction: "Why do builders put bumpy steel rods called 'Rebar' inside wet concrete?", visualHTML: `<div class="text-8xl">🥅</div>`, options: ["Because concrete is great at being squished, and steel is great at being stretched—together they are unstoppable!", "Because they forgot where they left their metal sticks", "To make the concrete magnetic"], correctAnswer: "Because concrete is great at being squished, and steel is great at being stretched—together they are unstoppable!", successMsg: "Perfect! Reinforced concrete combines the strength of stone and steel." }
+            ]},
+            { id: 8, title: "8. Stem: Advanced 2", icon: "🪜", subject: "Smart Engineering", characterId: "svg-ruru", questions: [
+                { instruction: "What is 'Scaffolding' on the outside of a building?", visualHTML: `<div class="text-8xl">🪜</div>`, options: ["A temporary climbing frame with flat walkways so builders can safely reach high walls!", "A giant jungle gym for monkeys", "A permanent metal coat"], correctAnswer: "A temporary climbing frame with flat walkways so builders can safely reach high walls!", successMsg: "Ka pai! Scaffolding gives builders a safe place to stand up high." },
+                { instruction: "How do engineers in New Zealand help buildings stay safe during a shaky Earthquake?", visualHTML: `<div class="text-8xl">🫨</div>`, options: ["They put giant shock-absorbers and springs under the building so it gently slides instead of cracking!", "They tie the building to a tree", "They ask the ground to stop shaking"], correctAnswer: "They put giant shock-absorbers and springs under the building so it gently slides instead of cracking!", successMsg: "Yes! Base isolators protect buildings during earthquakes." },
+                { instruction: "Why are Roof Gutters and Downpipes so important?", visualHTML: `<div class="text-8xl">🌧️</div>`, options: ["They catch all the rainwater falling off the roof and guide it safely away from the house's feet!", "They are water slides for frogs", "They collect clouds"], correctAnswer: "They catch all the rainwater falling off the roof and guide it safely away from the house's feet!", successMsg: "Awesome! Good drainage protects the foundation from water." },
+                { instruction: "What does a 'Retaining Wall' do next to a steep hill?", visualHTML: `<div class="text-8xl">⛰️</div>`, options: ["It leans back strong against the hill so dirt and rocks don't slide down onto the road!", "It hides secret treasure", "It makes the hill taller"], correctAnswer: "It leans back strong against the hill so dirt and rocks don't slide down onto the road!", successMsg: "Great! Retaining walls hold back heavy soil and rock." },
+                { instruction: "How do builders dig a Tunnel right through the middle of a rocky mountain?", visualHTML: `<div class="text-8xl">🚇</div>`, options: ["They use a giant spinning Tunnel Boring Machine that munches the rock and lines the walls with concrete rings!", "They use tiny teaspoons", "They ask a mole to dig it"], correctAnswer: "They use a giant spinning Tunnel Boring Machine that munches the rock and lines the walls with concrete rings!", successMsg: "Perfect! Tunnel boring machines carve safe passages underground." }
+            ]},
+            { id: 9, title: "9. Stem: Advanced 3", icon: "🌿", subject: "Green & Eco Building", characterId: "svg-takahe", questions: [
+                { instruction: "How do 'Solar Panels' on a roof help power a house?", visualHTML: `<div class="text-8xl">☀️</div>`, options: ["They catch bright sunshine and turn it into clean electricity for our lights and appliances!", "They keep the roof from getting sunburned", "They bounce sunbeams back to space"], correctAnswer: "They catch bright sunshine and turn it into clean electricity for our lights and appliances!", successMsg: "Ka pai! Solar panels turn sunlight into clean energy." },
+                { instruction: "Why do smart architects put big windows on the sunny side of a house?", visualHTML: `<div class="text-8xl">🪟</div>`, options: ["To invite free light and warmth from the sun right into the living room!", "So birds can watch TV", "Because they ran out of bricks"], correctAnswer: "To invite free light and warmth from the sun right into the living room!", successMsg: "Yes! Passive solar design uses natural sunlight for warmth." },
+                { instruction: "What is a 'Green Roof' on top of a modern city building?", visualHTML: `<div class="text-8xl">🌱</div>`, options: ["A roof covered in real soil, grass, and flowers that soaks up rain and keeps the building cool!", "A roof painted with green crayons", "A roof made of broccoli"], correctAnswer: "A roof covered in real soil, grass, and flowers that soaks up rain and keeps the building cool!", successMsg: "Awesome! Living green roofs help nature thrive in the city." },
+                { instruction: "Can we build a new playground or house using 'Recycled Materials'?", visualHTML: `<div class="text-8xl">♻️</div>`, options: ["Yes! Old timber, steel, and even crushed concrete can be cleaned up and used to build brand new things!", "No, old things always go in the trash", "Only if we paint them invisible"], correctAnswer: "Yes! Old timber, steel, and even crushed concrete can be cleaned up and used to build brand new things!", successMsg: "Great! Reusing materials protects our planet." },
+                { instruction: "How does a Rainwater Tank next to a house help the garden?", visualHTML: `<div class="text-8xl">🛢️</div>`, options: ["It saves rain from the roof on wet days so we can water our plants on sunny days!", "It is a swimming pool for fish", "It makes thunder noises"], correctAnswer: "It saves rain from the roof on wet days so we can water our plants on sunny days!", successMsg: "Perfect! Harvesting rainwater saves precious water." }
+            ]},
+            { id: 10, title: "10. Bloom: Master Builder", icon: "🏆", subject: "Teamwork & Inspection", characterId: "svg-kakapo", questions: [
+                { instruction: "Can one person build a whole giant school or hospital all by themselves?", visualHTML: `<div class="text-8xl">🤝</div>`, options: ["No! It takes a whole team of architects, carpenters, plumbers, and electricians working together!", "Yes, in five minutes", "Only if they have eight arms"], correctAnswer: "No! It takes a whole team of architects, carpenters, plumbers, and electricians working together!", successMsg: "Ka pai! Great construction is all about teamwork." },
+                { instruction: "Who is the 'Site Foreman' on a busy construction site?", visualHTML: `<div class="text-8xl">📋</div>`, options: ["The team captain who reads the blueprint and helps every builder know what job to do next!", "The person who eats all the lunches", "Someone with four heads"], correctAnswer: "The team captain who reads the blueprint and helps every builder know what job to do next!", successMsg: "Yes! The Site Foreman keeps the whole team organized and safe." },
+                { instruction: "What does a 'Building Inspector' do when the house is almost finished?", visualHTML: `<div class="text-8xl">🔍</div>`, options: ["They check every wall, pipe, and wire carefully to make sure the house is 100% safe for a family!", "They hide under the stairs", "They paint their shoes yellow"], correctAnswer: "They check every wall, pipe, and wire carefully to make sure the house is 100% safe for a family!", successMsg: "Awesome! Inspections make sure every building is safe and strong." },
+                { instruction: "What is the most important rule on every single construction site?", visualHTML: `<div class="text-8xl">🛡️</div>`, options: ["Safety First! Look out for your teammates, use the right tools, and build with care", "Run as fast as you can with your eyes closed", "Leave tools scattered on the floor"], correctAnswer: "Safety First! Look out for your teammates, use the right tools, and build with care", successMsg: "Great! Safety First is the Golden Rule of Construction." },
+                { instruction: "Who can take a dream on a blueprint and build something strong, safe, and wonderful?", visualHTML: `<div class="text-8xl">👷</div>`, options: ["I can! Because I am a smart Master Builder!", "A sleepy snail", "Only giant robots"], correctAnswer: "I can! Because I am a smart Master Builder!", successMsg: "Perfect! You are an amazing Master Builder!" }
+            ]}
+        ];
+
+        function sanitizeForSpeech(text) {
+            if (!text) return "";
+            let safeText = text;
+            
+            // Translate Te Reo Māori phrases for English TTS engines while preserving native
+            // English lexical words ("construction", "architect", "excavator", "foundation")
+            // so the synthesizer pronounces them naturally as single cohesive words.
+            const dictionary = {
+                "Kia ora": "Hello", 
+                "Pīwakawaka": "Fantail bird", 
+                "Ka pai": "Good job", 
+                "Tino Pai Rawa Atu": "Excellent", 
+                "Kekeno": "New Zealand fur seal"
+            };
+            
+            for (const [key, value] of Object.entries(dictionary)) {
+                const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                safeText = safeText.replace(
+                    new RegExp(`(^|[^a-zA-ZāēīōūĀĒĪŌŪ])(${escapedKey})(?=[^a-zA-ZāēīōūĀĒĪŌŪ]|$)`, "gi"),
+                    `$1${value}`
+                );
+            }
+
+            // Expand percentage symbol so all mobile TTS engines read "100%" naturally
+            safeText = safeText.replace(/%/g, " percent");
+
+            // Normalize em-dashes and en-dashes to a natural comma pause so joined words (e.g., "hook—plus")
+            // are never read as a single garbled token.
+            safeText = safeText.replace(/\s*[—–]\s*/g, ", ");
+
+            // Normalize internal compound hyphens (e.g., "muscle-wall", "rock-hard", "shock-absorbers")
+            // to spaces so TTS voices pronounce both words cleanly.
+            safeText = safeText.replace(/([a-zA-Z])-([a-zA-Z])/g, "$1 $2");
+
+            // Strip decorative single quotes wrapping words or phrases (e.g., 'Blueprint', 'Foundation')
+            // while preserving apostrophes inside contractions (e.g., don't, doesn't, it's, house's).
+            safeText = safeText.replace(/(^|[^a-zA-Z])'([^']+)'(?=[^a-zA-Z]|$)/g, "$1$2");
+
+            return safeText.trim();
+        }
+
+        let activeUtterance = null;
+        let speechTimeout = null;
+        let speechFallbackTimer = null;
+        let currentSpeechSession = 0;
+
+        function stopSpeech() {
+            currentSpeechSession++;
+            if (speechTimeout) {
+                clearTimeout(speechTimeout);
+                speechTimeout = null;
+            }
+            if (speechFallbackTimer) {
+                clearTimeout(speechFallbackTimer);
+                speechFallbackTimer = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            const box = document.getElementById('instruction-box');
+            if (box) box.classList.remove('tts-active');
+            activeUtterance = null;
+        }
+
+        function speak(text, onEndCallback = null) {
+            if (!('speechSynthesis' in window)) {
+                if (typeof onEndCallback === 'function') setTimeout(onEndCallback, 1200);
+                return;
+            }
+
+            stopSpeech();
+            const sessionId = currentSpeechSession;
+
+            speechTimeout = setTimeout(() => {
+                if (sessionId !== currentSpeechSession) return;
+                if (!currentVoice) loadVoices();
+
+                // Fix WebKit/Chrome bug where speechSynthesis can get stuck in a paused state
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+
+                const cleanText = sanitizeForSpeech(text);
+                // Split multi-sentence text into individual sentence chunks so we can insert
+                // a gentle "storyteller breath pause" between sentences for 4-to-6-year-olds.
+                const rawChunks = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
+                const chunks = rawChunks.map(c => c.trim()).filter(Boolean);
+
+                const pacing = SpeechPacing.current;
+                let callbackFired = false;
+
+                const finishAll = () => {
+                    if (sessionId !== currentSpeechSession) return;
+                    if (speechFallbackTimer) {
+                        clearTimeout(speechFallbackTimer);
+                        speechFallbackTimer = null;
+                    }
+                    const box = document.getElementById('instruction-box');
+                    if (box) box.classList.remove('tts-active');
+                    activeUtterance = null;
+                    if (!callbackFired && typeof onEndCallback === 'function') {
+                        callbackFired = true;
+                        onEndCallback();
+                    }
+                };
+
+                // Rate-adjusted safety fallback timer in case a browser suppresses onend
+                if (typeof onEndCallback === 'function') {
+                    const wordCount = cleanText.split(/\s+/).length;
+                    const msPerWord = Math.round(520 / pacing.rate);
+                    const totalPauseMs = Math.max(0, chunks.length - 1) * pacing.pauseMs;
+                    const estimatedDurationMs = Math.max(2600, wordCount * msPerWord + totalPauseMs + 1000);
+                    speechFallbackTimer = setTimeout(finishAll, estimatedDurationMs);
+                }
+
+                let chunkIndex = 0;
+                const speakNextChunk = () => {
+                    if (sessionId !== currentSpeechSession) return;
+                    if (chunkIndex >= chunks.length) {
+                        finishAll();
+                        return;
+                    }
+
+                    const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+                    activeUtterance = utterance;
+                    if (currentVoice) utterance.voice = currentVoice;
+
+                    // Gentle storytime rate + slightly warm pitch for 4-to-6-year-old engagement
+                    utterance.rate = pacing.rate;
+                    utterance.pitch = 1.04;
+
+                    const box = document.getElementById('instruction-box');
+                    if (box && GameState.currentScreen === 'level' && chunkIndex === 0) {
+                        utterance.onstart = () => {
+                            if (sessionId === currentSpeechSession) box.classList.add('tts-active');
+                        };
+                    }
+
+                    utterance.onend = () => {
+                        if (sessionId !== currentSpeechSession) return;
+                        chunkIndex++;
+                        if (chunkIndex < chunks.length) {
+                            // Natural storyteller breathing pause between sentences
+                            speechTimeout = setTimeout(speakNextChunk, pacing.pauseMs);
+                        } else {
+                            finishAll();
+                        }
+                    };
+
+                    utterance.onerror = () => {
+                        if (sessionId !== currentSpeechSession) return;
+                        finishAll();
+                    };
+
+                    window.speechSynthesis.speak(utterance);
+                };
+
+                speakNextChunk();
+            }, 45);
+        }
+
+        function burstConstructionConfetti(x, y) {
+            const symbols = ['🏗️', '🧱', '🔨', '🔩', '📐', '⛑️', '✨'];
+            for (let i = 0; i < 25; i++) {
+                let particle = document.createElement('div');
+                particle.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                particle.className = 'particle text-4xl drop-shadow-md';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 80 + Math.random() * 160;
+                particle.style.setProperty('--tx', `calc(-50% + ${Math.cos(angle) * velocity}px)`);
+                particle.style.setProperty('--ty', `calc(-50% + ${Math.sin(angle) * velocity}px)`);
+                particle.style.setProperty('--rot', `${Math.random() * 360}deg`);
+                
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 900);
+            }
+        }
+
+        function renderHub() {
+            const container = document.getElementById('map-nodes');
+            container.innerHTML = '';
+            levelsData.forEach((level) => {
+                const isLocked = level.id > GameState.unlockedLevel;
+                const btn = document.createElement('button');
+                btn.className = `game-btn p-5 sm:p-7 rounded-3xl border-4 border-white text-left flex items-center gap-4 sm:gap-6 w-full ${isLocked ? 'bg-slate-200 level-locked text-slate-400' : 'bg-white hover:bg-amber-50 shadow-lg'}`;
+                btn.innerHTML = `<div class="text-5xl sm:text-6xl drop-shadow-md">${isLocked ? '🔒' : level.icon}</div><div class="flex-1 min-w-0"><div class="font-black text-xl sm:text-3xl text-slate-800 truncate serif-heading">${level.title}</div><div class="text-base sm:text-lg font-bold uppercase tracking-wider mt-1 ${isLocked ? 'text-slate-400' : 'text-amber-700'}">${isLocked ? 'Locked' : level.subject}</div></div>`;
+                if (!isLocked) btn.onclick = () => loadLevel(level);
+                container.appendChild(btn);
+            });
+        }
+
+        function loadLevel(level, isNextQuestion = false) {
+            GameState.currentLevelObj = level;
+            GameState.currentScreen = 'level';
+            GameState.isTransitioning = false;
+            
+            if (!isNextQuestion) {
+                GameState.currentQuestionIndex = 0;
+                document.getElementById('screen-hub').classList.replace('slide-in-right', 'slide-out-left');
+                document.getElementById('screen-level').classList.replace('slide-out-right', 'slide-in-right');
+            }
+            
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            
+            const progressContainer = document.getElementById('level-progress');
+            progressContainer.innerHTML = '';
+            for (let i = 0; i < level.questions.length; i++) {
+                const star = document.createElement('span');
+                star.innerText = '⭐';
+                star.className = `text-xl sm:text-2xl drop-shadow-sm ${i <= GameState.currentQuestionIndex ? 'star-filled text-amber-400' : 'star-empty text-slate-300'}`;
+                progressContainer.appendChild(star);
+            }
+            
+            document.getElementById('level-instruction').innerText = currentQ.instruction;
+            document.getElementById('level-visual').innerHTML = currentQ.visualHTML;
+            document.getElementById('level-character').innerHTML = document.getElementById(level.characterId).innerHTML;
+            document.getElementById('level-character').className = 'animate-float';
+
+            const optionsContainer = document.getElementById('level-options');
+            optionsContainer.innerHTML = '';
+            
+            const colors = ['bg-amber-100 border-amber-300 text-amber-950', 'bg-sky-100 border-sky-300 text-sky-950', 'bg-orange-100 border-orange-300 text-orange-950'];
+            currentQ.options.forEach((opt, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-stretch gap-2 sm:gap-3 w-full';
+
+                const btn = document.createElement('button');
+                btn.className = `option-answer-btn game-btn ${colors[idx % colors.length]} hover:brightness-95 font-black text-xl sm:text-3xl py-5 px-6 sm:py-6 sm:px-8 rounded-3xl border-4 flex-1 h-auto min-h-[90px] whitespace-normal break-words leading-tight flex items-center justify-center shadow-lg relative overflow-hidden`;
+                btn.innerHTML = `<span class="relative z-10">${opt}</span>`;
+                btn.onclick = () => checkAnswer(opt, level, btn);
+
+                const ttsOptionBtn = document.createElement('button');
+                ttsOptionBtn.type = 'button';
+                ttsOptionBtn.className = 'option-tts-btn game-btn bg-sky-100 hover:bg-sky-200 border-sky-300 text-sky-900 rounded-3xl border-4 px-4 sm:px-5 flex items-center justify-center text-2xl sm:text-3xl shadow-lg shrink-0';
+                ttsOptionBtn.title = 'Listen to this answer';
+                ttsOptionBtn.setAttribute('aria-label', 'Listen to option: ' + opt);
+                ttsOptionBtn.innerText = '🔊';
+                ttsOptionBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    if (GameState.isTransitioning) return;
+                    speak(opt);
+                };
+
+                row.appendChild(btn);
+                row.appendChild(ttsOptionBtn);
+                optionsContainer.appendChild(row);
+            });
+            
+            document.getElementById('level-playarea').scrollTop = 0;
+
+            // Automatically read the question aloud when the question loads
+            speak(currentQ.instruction);
+        }
+
+        function checkAnswer(selected, level, btnElement) {
+            if (GameState.isTransitioning) return;
+            const currentQ = level.questions[GameState.currentQuestionIndex];
+            const allBtns = document.getElementById('level-options').querySelectorAll('.option-answer-btn, .option-tts-btn');
+            
+            if (selected === currentQ.correctAnswer) {
+                GameState.isTransitioning = true;
+                SoundManager.playSuccess();
+                allBtns.forEach(b => b.disabled = true);
+                
+                btnElement.className = "option-answer-btn game-btn bg-amber-500 border-amber-600 text-white font-black text-xl sm:text-3xl py-5 px-6 sm:py-6 sm:px-8 rounded-3xl border-4 flex-1 scale-[1.02] sm:scale-[1.03] h-auto min-h-[90px] whitespace-normal break-words leading-tight flex items-center justify-center z-10 transition-transform duration-300 shadow-2xl";
+                
+                const rect = btnElement.getBoundingClientRect();
+                burstConstructionConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                
+                document.getElementById('level-character').classList.replace('animate-float', 'animate-bounce-fast');
+
+                // Wait for the success message speech to complete before transitioning or opening modals
+                speak(currentQ.successMsg, () => {
+                    if (GameState.currentScreen !== 'level') return;
+
+                    if (GameState.currentQuestionIndex < level.questions.length - 1) {
+                        const loader = document.getElementById('loading-overlay');
+                        loader.classList.remove('hidden');
+                        loader.classList.add('pointer-events-auto');
+                        setTimeout(() => loader.classList.remove('opacity-0'), 10);
+                        
+                        setTimeout(() => {
+                            if (GameState.currentScreen !== 'level') return;
+                            GameState.currentQuestionIndex++; 
+                            loadLevel(level, true);
+                            loader.classList.add('opacity-0');
+                            loader.classList.remove('pointer-events-auto');
+                            setTimeout(() => loader.classList.add('hidden'), 300);
+                        }, 900); 
+                    } else {
+                        GameState.isTransitioning = false;
+                        if (level.id === 10) { 
+                            const modal = document.getElementById('modal-finale');
+                            modal.classList.remove('hidden'); 
+                            document.getElementById('finale-box').classList.remove('scale-90');
+                            speak("Tino Pai Rawa Atu! You are a brilliant Master Builder!");
+                        } else {
+                            const modal = document.getElementById('modal-success');
+                            modal.classList.remove('hidden'); 
+                            document.getElementById('success-box').classList.remove('scale-90');
+                            speak("Ka pai! Strong Building!");
+                            if (GameState.unlockedLevel === level.id) GameState.unlockedLevel++;
+                        }
+                    }
+                });
+            } else {
+                SoundManager.playError();
+                
+                const originalClass = btnElement.className;
+                btnElement.className = "option-answer-btn game-btn bg-rose-500 border-rose-600 text-white font-black text-xl sm:text-3xl py-5 px-6 sm:py-6 sm:px-8 rounded-3xl border-4 flex-1 h-auto min-h-[90px] whitespace-normal break-words leading-tight flex items-center justify-center shadow-lg";
+                
+                setTimeout(() => btnElement.className = originalClass, 600);
+
+                const charEl = document.getElementById('level-character');
+                charEl.classList.remove('animate-float');
+                void charEl.offsetWidth; 
+                charEl.classList.add('error-shake');
+                setTimeout(() => { charEl.classList.remove('error-shake'); charEl.classList.add('animate-float'); }, 400);
+
+                speak("Not quite! Check the blueprint and try again. " + currentQ.instruction);
+            }
+        }
+
+        window.onload = () => {
+            document.getElementById('btn-back')?.addEventListener('click', () => {
+                GameState.currentScreen = 'hub';
+                GameState.isTransitioning = false;
+                const loader = document.getElementById('loading-overlay');
+                loader.classList.add('opacity-0', 'hidden');
+                loader.classList.remove('pointer-events-auto');
+                document.getElementById('screen-level').classList.replace('slide-in-right', 'slide-out-right');
+                document.getElementById('screen-hub').classList.replace('slide-out-left', 'slide-in-right');
+                stopSpeech();
+                renderHub();
+            });
+            
+            document.getElementById('btn-next')?.addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('success-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-success').classList.add('hidden'), 200);
+                document.getElementById('btn-back').click();
+            });
+
+            document.getElementById('btn-restart')?.addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('finale-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-finale').classList.add('hidden'), 200);
+                GameState.unlockedLevel = 1;
+                document.getElementById('btn-back').click();
+            });
+            
+            document.getElementById('btn-speech')?.addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'hub') speak(document.getElementById('hub-instruction').innerText);
+                else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction);
+            });
+
+            document.getElementById('btn-speed')?.addEventListener('click', () => {
+                const mode = SpeechPacing.cycle();
+                document.getElementById('speed-icon').innerText = mode.icon;
+                document.getElementById('speed-label').innerText = mode.label;
+                document.getElementById('btn-speed').title = mode.title;
+
+                if (GameState.isTransitioning) return;
+                // Immediately preview the new speed on the current screen's active prompt
+                if (GameState.currentScreen === 'hub') {
+                    speak(document.getElementById('hub-instruction').innerText);
+                } else if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction);
+                }
+            });
+
+            document.getElementById('instruction-box')?.addEventListener('click', () => {
+                if (GameState.isTransitioning) return;
+                if (GameState.currentScreen === 'level' && GameState.currentLevelObj) {
+                    speak(GameState.currentLevelObj.questions[GameState.currentQuestionIndex].instruction);
+                }
+            });
+            
+            document.getElementById('btn-educator')?.addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('modal-educator').classList.remove('hidden');
+                setTimeout(() => document.getElementById('educator-box').classList.remove('scale-90'), 10);
+            });
+            
+            document.getElementById('btn-close-educator')?.addEventListener('click', () => {
+                stopSpeech();
+                document.getElementById('educator-box').classList.add('scale-90');
+                setTimeout(() => document.getElementById('modal-educator').classList.add('hidden'), 200);
+            });
+            
+            document.getElementById('btn-music')?.addEventListener('click', () => SoundManager.toggleMusic());
+            document.body.addEventListener('click', (e) => {
+                const btn = e.target.closest('.game-btn');
+                if (btn && btn.id !== 'btn-music' && btn.id !== 'btn-speech' && btn.id !== 'btn-speed' && !btn.classList.contains('option-tts-btn')) {
+                    SoundManager.playClick();
+                }
+            });
+            
+            renderHub();
+        };
+    </script>
+</body>
+</html>
